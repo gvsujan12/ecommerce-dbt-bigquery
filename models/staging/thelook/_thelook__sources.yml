@@ -1,0 +1,17 @@
+version: 2   # format version of this settings file (optional in recent dbt)
+
+# "sources" = raw tables that already exist in BigQuery. dbt reads them, never changes them.
+sources:
+  - name: thelook                      # nickname used in SQL: source('thelook', ...)
+    database: bigquery-public-data     # the Google Cloud project that holds the data
+    schema: thelook_ecommerce          # the BigQuery dataset inside that project
+    description: Demo data for TheLook, a made-up online clothing store.
+    tables:                            # only the tables this project uses
+      - name: users
+        description: One row per registered customer.
+      - name: orders
+        description: One row per order.
+      - name: order_items
+        description: One row per item within an order.
+      - name: products
+        description: One row per product in the catalogue.
