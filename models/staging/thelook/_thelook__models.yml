@@ -1,0 +1,60 @@
+version: 2
+
+models:
+  - name: stg_thelook__users           # must match the .sql file name
+    description: One row per customer.
+    columns:
+      - name: user_id
+        data_tests:
+          - unique
+          - not_null
+
+  - name: stg_thelook__orders
+    description: One row per order.
+    columns:
+      - name: order_id
+        data_tests:
+          - unique
+          - not_null
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thelook__users')   # look in this model
+                field: user_id                  # in this column
+      - name: order_status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Complete', 'Shipped', 'Processing', 'Cancelled', 'Returned']
+
+  - name: stg_thelook__order_items
+    description: One row per item within an order.
+    columns:
+      - name: order_item_id
+        data_tests:
+          - unique
+          - not_null
+      - name: order_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thelook__orders')
+                field: order_id
+      - name: product_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_thelook__products')
+                field: product_id
+
+  - name: stg_thelook__products
+    description: One row per product.
+    columns:
+      - name: product_id
+        data_tests:
+          - unique
+          - not_null
