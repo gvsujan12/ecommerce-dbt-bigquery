@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: customer_health_by_traffic_source
+    description: One row per traffic source, with buyers, active customers and earned revenue.
+    columns:
+      - name: traffic_source
+        data_tests: [unique, not_null]

@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: fct_orders
+    description: One row per order.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: user_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customers')
+                field: user_id
+      - name: earned_revenue
+        description: Value of items with status Complete.
+      - name: pending_revenue
+        description: Value of items with status Shipped or Processing.
+
+  - name: fct_order_items
+    description: One row per item in an order, with product details.
+    columns:
+      - name: order_item_id
+        data_tests: [unique, not_null]
+      - name: item_margin
+        description: Sale price minus product cost, for items of every status.
+
+  - name: dim_customers
+    description: One row per registered customer, with order history and health.
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
+      - name: order_count
+        description: Orders that still hold earned or pending revenue.
+      - name: customer_status
+        description: active (<=90 days since last order), at_risk (91-180), lapsed (>180), never_ordered.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['active', 'at_risk', 'lapsed', 'never_ordered']

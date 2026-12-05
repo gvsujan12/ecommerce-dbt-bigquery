@@ -1,0 +1,8 @@
+version: 2
+
+models:
+  - name: quality_stale_open_orders
+    description: One row per order still Shipped or Processing after more than 30 days.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]

@@ -1,0 +1,14 @@
+version: 2
+
+models:
+  - name: int_order_items__grouped_by_order
+    description: One row per order, with item count and earned and pending revenue.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+
+  - name: int_orders__grouped_by_customer
+    description: One row per customer with at least one kept order.
+    columns:
+      - name: user_id
+        data_tests: [unique, not_null]
