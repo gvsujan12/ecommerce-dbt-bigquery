@@ -43,12 +43,12 @@ final as (
 
     select
         *,
-        -- 90 and 180 days are assumed thresholds; change them to suit the business
+        -- thresholds come from vars in dbt_project.yml (active_days, at_risk_days)
         case
             when total_order_count = 0 then 'never_ordered'
             when order_count = 0 then 'no_kept_orders'
-            when days_since_last_order <= 90 then 'active'
-            when days_since_last_order <= 180 then 'at_risk'
+            when days_since_last_order <= {{ var('active_days') }} then 'active'
+            when days_since_last_order <= {{ var('at_risk_days') }} then 'at_risk'
             else 'lapsed'
         end as customer_status
 

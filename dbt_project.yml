@@ -19,3 +19,10 @@ models:
       +materialized: view
     marts:
       +materialized: table
+
+# Business settings, defined once and read in SQL with {{ var('name') }}
+vars:
+  active_days: 90              # last kept order within this many days = active
+  at_risk_days: 180            # up to this many days = at_risk; beyond = lapsed
+  stale_order_days: 30         # Shipped or Processing for longer than this = stale
+  incremental_lookback_days: 3 # incremental models reprocess this many recent days

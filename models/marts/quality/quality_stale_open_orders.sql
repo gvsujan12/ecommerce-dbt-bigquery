@@ -1,5 +1,4 @@
--- Orders still Shipped or Processing more than 30 days after being placed.
--- 30 days is an assumed limit.
+-- Orders still Shipped or Processing for more than stale_order_days (see vars in dbt_project.yml).
 with orders as (
 
     select * from {{ ref('fct_orders') }}
@@ -18,7 +17,7 @@ final as (
 
     from orders
     where order_status in ('Shipped', 'Processing')
-        and {{ days_since('ordered_at') }} > 30
+        and {{ days_since('ordered_at') }} > {{ var('stale_order_days') }}
 
 )
 

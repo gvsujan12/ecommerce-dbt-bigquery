@@ -131,6 +131,12 @@ Each folder has a `.yml` file with a description and ID tests. A **test** passes
 ## 3b. Design decision: keep cancelled and returned orders
 Revenue should exclude them, but customer behaviour should not. Different questions need different measures: all orders (interest), kept orders (revenue), last kept order (recency), cancel and return counts (satisfaction). First version dropped them and mislabelled customers whose orders were all cancelled as `never_ordered`.
 
+## 3c. Variables
+`vars:` in `dbt_project.yml` holds business numbers: `active_days` (90), `at_risk_days` (180), `stale_order_days` (30), `incremental_lookback_days` (3). SQL reads them with `{{ var('active_days') }}`. To change a threshold, edit one line; no SQL changes. Verified: results were identical after moving the numbers out.
+
+## 3d. Incremental models: tried, blocked by BigQuery sandbox
+An incremental model builds the full table once, then later runs process only recent rows and `merge` them in (`is_incremental()`, `unique_key`, `{{ this }}`). I wrote `fct_daily_sales` and its first (full) run worked, but the second run failed: "DML queries are not allowed in the free tier", because this project has no billing account. A second attempt with `insert_overwrite` and `copy_partitions` (replace whole date partitions instead of MERGE) also failed with the same DML error, and the sandbox also drops table partitions older than 60 days. Parked until billing is enabled (a decision for the project owner). Snapshots need DML too. Lesson: a warehouse's plan limits can block dbt features.
+
 ## 4. Words to remember
 | Word | Meaning |
 |---|---|
@@ -142,6 +148,9 @@ Revenue should exclude them, but customer behaviour should not. Different questi
 | CTE | A named temporary result (`with x as (...)`) |
 | grain | What one row means |
 | aggregate | Summarise many rows into fewer |
+| variable | A named setting in `dbt_project.yml`, read with `var()` |
+| incremental | A model that adds or updates only recent rows after the first build |
+| DML | SQL that changes existing rows (merge, insert, delete) |
 | package | A shared bundle of macros, tests and models you install with `dbt deps` |
 | macro | Reusable SQL with blanks (arguments) that dbt fills in |
 | Jinja | The templating language inside `{{ }}` and `{% %}` |
