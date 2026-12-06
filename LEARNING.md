@@ -69,11 +69,20 @@ Every staging model has the same shape: `source` CTE (read), `renamed` CTE (pick
 
 **Revenue rule:** `Complete` = earned. `Shipped` and `Processing` = pending. `Cancelled` and `Returned` = neither. The data we looked at has no payment method, so earned and pending are kept separate.
 
-**`int_orders__grouped_by_customer.sql`**: one row per customer with at least one kept order (an order still holding earned or pending money).
-- `inner join`: keep only rows that match on both sides.
-- `where`: drops fully cancelled or returned orders.
-- `min` / `max` of `ordered_at`: first and latest order.
+**`int_orders__grouped_by_customer.sql`**: one row per customer who placed any order, of any status.
+- **Kept order:** an order holding earned or pending money. Kept orders drive revenue and recency.
+- **Cancelled and returned orders are counted separately**, because they show behaviour (intent, dissatisfaction). They add no revenue.
+- `countif(condition)` counts rows meeting a condition. `max(case when is_kept then ordered_at end)` takes the latest date among kept orders only.
+- `left join` from orders keeps an order even if it has no item rows.
 - `_int__models.yml`: descriptions and ID tests for the intermediate models.
+
+| Column | Meaning |
+|---|---|
+| `total_order_count` | all orders |
+| `order_count` | kept orders |
+| `cancelled_order_count`, `returned_order_count` | by status |
+| `last_ordered_at` | latest kept order (drives customer status) |
+| `last_any_order_at` | latest order of any status |
 
 ### `models/marts/core/` (tables, the final answers)
 A **fact** table records events (orders, items). A **dimension** table describes things (customers).
@@ -85,14 +94,14 @@ A **fact** table records events (orders, items). A **dimension** table describes
 | `dim_customers.sql` | registered customer | Who is active, at risk, lapsed | `date_diff` counts days; `case` assigns the status |
 | `_core__models.yml` | | Descriptions and tests | `relationships` from orders to customers |
 
-**Customer status (my assumed thresholds, to be confirmed):** active = last kept order within 90 days; at_risk = 91 to 180; lapsed = over 180; never_ordered = no kept order. It depends on today's date, and updates only when the table is rebuilt.
+**Customer status (thresholds are my assumption, to be confirmed):** never_ordered = no orders at all; no_kept_orders = ordered, but everything cancelled or returned; otherwise by days since last kept order: active <= 90, at_risk 91 to 180, lapsed > 180. It depends on today's date, and updates only when the table is rebuilt.
 
 ### `models/marts/customer/` and `models/marts/quality/`
 Marts subfolders group tables by business area. `core` is shared by everyone.
 
 | File | One row per | Purpose | Code to notice |
 |---|---|---|---|
-| `customer/customer_health_by_traffic_source.sql` | traffic source | Which channels bring buyers who stay | `countif` counts rows meeting a condition; `safe_divide` avoids divide-by-zero errors |
+| `customer/customer_health_by_traffic_source.sql` | traffic source | Which channels bring buyers who stay; cancellation and return rates | `countif` counts rows meeting a condition; `safe_divide` avoids divide-by-zero errors |
 | `quality/quality_stale_open_orders.sql` | stuck order | Orders still Shipped or Processing after 30 days (assumed limit) | `where` filters rows |
 
 Each folder has a `.yml` file with a description and ID tests. A **test** passes or fails; a **quality model** lists problem records to follow up.
@@ -102,6 +111,9 @@ Each folder has a `.yml` file with a description and ID tests. A **test** passes
 |---|---|
 | `assert_sale_price_not_negative.sql` | No missing or negative price |
 | `assert_revenue_matches_between_facts.sql` | Earned revenue is the same by order and by item |
+
+## 3b. Design decision: keep cancelled and returned orders
+Revenue should exclude them, but customer behaviour should not. Different questions need different measures: all orders (interest), kept orders (revenue), last kept order (recency), cancel and return counts (satisfaction). First version dropped them and mislabelled customers whose orders were all cancelled as `never_ordered`.
 
 ## 4. Words to remember
 | Word | Meaning |
@@ -135,4 +147,5 @@ FAIL line -> "compiled code at" file -> run that query in BigQuery -> find the c
 - **Why is `with` written once?** It opens the list of CTEs; commas add more.
 - **U and M in VS Code?** Git: untracked (new) and modified.
 - **Why is there no code in my tab?** The editor can show an old copy. A dot means unsaved.
-- **Why nothing on GitHub?** Commits are local; there is no remote yet.
+- **Why nothing on GitHub?** Commits are local until pushed. A **remote** (`origin`) is the online copy; `git push` uploads to it.
+- **Normal push vs force push:** a normal push adds commits; a force push replaces the online history. I used one once to replace the starter template. Avoid it on shared projects.

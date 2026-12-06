@@ -21,9 +21,13 @@ joined as (
         users.country,
         users.traffic_source,
         users.user_created_at,
+        coalesce(customer_orders.total_order_count, 0) as total_order_count,
         coalesce(customer_orders.order_count, 0) as order_count,
+        coalesce(customer_orders.cancelled_order_count, 0) as cancelled_order_count,
+        coalesce(customer_orders.returned_order_count, 0) as returned_order_count,
         customer_orders.first_ordered_at,
         customer_orders.last_ordered_at,
+        customer_orders.last_any_order_at,
         coalesce(customer_orders.earned_revenue, 0) as earned_revenue,
         coalesce(customer_orders.pending_revenue, 0) as pending_revenue,
         date_diff(current_date(), date(customer_orders.last_ordered_at), day)
@@ -41,7 +45,8 @@ final as (
         *,
         -- 90 and 180 days are assumed thresholds; change them to suit the business
         case
-            when order_count = 0 then 'never_ordered'
+            when total_order_count = 0 then 'never_ordered'
+            when order_count = 0 then 'no_kept_orders'
             when days_since_last_order <= 90 then 'active'
             when days_since_last_order <= 180 then 'at_risk'
             else 'lapsed'

@@ -31,12 +31,24 @@ models:
     columns:
       - name: user_id
         data_tests: [unique, not_null]
+      - name: total_order_count
+        description: All orders placed, of any status.
       - name: order_count
-        description: Orders that still hold earned or pending revenue.
+        description: Kept orders, meaning those holding earned or pending revenue.
+      - name: cancelled_order_count
+        description: Orders with status Cancelled.
+      - name: returned_order_count
+        description: Orders with status Returned.
+      - name: last_ordered_at
+        description: Latest kept order; used for the active, at_risk and lapsed status.
+      - name: last_any_order_at
+        description: Latest order of any status.
       - name: customer_status
-        description: active (<=90 days since last order), at_risk (91-180), lapsed (>180), never_ordered.
+        description: >
+          never_ordered (no orders at all), no_kept_orders (ordered, but all cancelled or returned),
+          otherwise by days since last kept order: active (<=90), at_risk (91-180), lapsed (>180).
         data_tests:
           - not_null
           - accepted_values:
               arguments:
-                values: ['active', 'at_risk', 'lapsed', 'never_ordered']
+                values: ['active', 'at_risk', 'lapsed', 'no_kept_orders', 'never_ordered']
