@@ -44,6 +44,11 @@ Suggested reading order: staging, `int_order_items__grouped_by_order`, `fct_orde
 | `pyproject.toml`, `uv.lock` | Python tools the project needs, with exact versions |
 | `.gitignore` | Files Git must not record |
 
+### `seeds/`
+| File | Purpose |
+|---|---|
+| `item_status_groups.csv` | Small table: each item status and its revenue group (earned, pending, not_revenue). Loaded with `dbt seed`, read with `ref('item_status_groups')` |
+
 ### `models/staging/thelook/`
 | File | One row per | Purpose |
 |---|---|---|
@@ -67,7 +72,9 @@ Every staging model has the same shape: `source` CTE (read), `renamed` CTE (pick
 | `case when ... then sale_price else 0 end` | Use the price only if the condition is true |
 | `sum(...)` | Add those values up within the order |
 
-**Revenue rule:** `Complete` = earned. `Shipped` and `Processing` = pending. `Cancelled` and `Returned` = neither. The data we looked at has no payment method, so earned and pending are kept separate.
+**Revenue rule, now driven by a seed:** the groups live in `seeds/item_status_groups.csv`. The model joins each item to its group (`joined` step), then `grouped` only adds up `earned` and `pending`. Changing a rule means editing one CSV line, then `dbt seed` and `dbt build`. A test checks that every item status exists in the seed, so a new status cannot silently drop out of revenue.
+
+**Original rule:** `Complete` = earned. `Shipped` and `Processing` = pending. `Cancelled` and `Returned` = neither. The data we looked at has no payment method, so earned and pending are kept separate.
 
 **`int_orders__grouped_by_customer.sql`**: one row per customer who placed any order, of any status.
 - **Kept order:** an order holding earned or pending money. Kept orders drive revenue and recency.
@@ -126,6 +133,8 @@ Revenue should exclude them, but customer behaviour should not. Different questi
 | CTE | A named temporary result (`with x as (...)`) |
 | grain | What one row means |
 | aggregate | Summarise many rows into fewer |
+| seed | A small CSV in the project that dbt loads as a table |
+| join | Match rows of two tables on a shared column |
 | test | A rule the data must follow; fails if rows break it |
 | dev / prod | Practice area / trusted version |
 
@@ -136,6 +145,7 @@ Revenue should exclude them, but customer behaviour should not. Different questi
 | `uv run dbt parse` | Checks the project can be read |
 | `uv run dbt run --select NAME` | Builds models |
 | `uv run dbt test --select NAME` | Runs tests |
+| `uv run dbt seed` | Loads CSV files from `seeds/` into BigQuery |
 | `uv run dbt build` | Builds and tests in dependency order |
 | `git add`, `git commit`, `git push` | Choose, save, upload |
 

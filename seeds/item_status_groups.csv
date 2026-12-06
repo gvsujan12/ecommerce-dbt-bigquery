@@ -1,0 +1,6 @@
+item_status,revenue_group
+Complete,earned
+Shipped,pending
+Processing,pending
+Cancelled,not_revenue
+Returned,not_revenue

@@ -43,6 +43,12 @@ models:
               arguments:
                 to: ref('stg_thelook__orders')
                 field: order_id
+      - name: item_status
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('item_status_groups')
+                field: item_status
       - name: product_id
         data_tests:
           - not_null
