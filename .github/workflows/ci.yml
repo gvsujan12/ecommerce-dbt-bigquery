@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-and-parse:
+    runs-on: ubuntu-latest
+    env:
+      DBT_PROFILES_DIR: ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+
+      - name: Install dependencies
+        run: uv sync --frozen
+
+      - name: Install dbt packages
+        run: uv run dbt deps
+
+      - name: Parse the project (checks Jinja, refs, YAML)
+        run: uv run dbt parse
+
+      - name: Lint SQL
+        run: uv run sqlfluff lint --config ci/sqlfluff.cfg models tests

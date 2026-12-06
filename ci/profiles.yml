@@ -1,0 +1,11 @@
+# Placeholder profile for CI. It holds no credentials: CI only parses and lints, it never queries BigQuery.
+ecommerce_dbt:
+  target: ci
+  outputs:
+    ci:
+      type: bigquery
+      method: oauth
+      project: placeholder-project
+      dataset: ci_placeholder
+      location: US
+      threads: 1
