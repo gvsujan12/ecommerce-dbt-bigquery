@@ -49,6 +49,12 @@ models:
               arguments:
                 to: ref('item_status_groups')
                 field: item_status
+      - name: sale_price
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
       - name: product_id
         data_tests:
           - not_null

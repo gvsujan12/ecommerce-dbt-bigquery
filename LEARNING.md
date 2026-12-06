@@ -44,6 +44,9 @@ Suggested reading order: staging, `int_order_items__grouped_by_order`, `fct_orde
 | `pyproject.toml`, `uv.lock` | Python tools the project needs, with exact versions |
 | `.gitignore` | Files Git must not record |
 
+### `packages.yml`
+Lists packages to install. `dbt deps` downloads them into `dbt_packages/` (ignored by Git) and writes `package-lock.yml` (committed, so everyone gets the same versions). We use `dbt-labs/dbt_utils`, called as `dbt_utils.<name>`. Its `accepted_range` test replaced our hand-written singular test for negative prices (plus `not_null`), so that rule is now two lines of YAML.
+
 ### `macros/`
 | File | Purpose |
 |---|---|
@@ -123,7 +126,6 @@ Each folder has a `.yml` file with a description and ID tests. A **test** passes
 ### `tests/` (singular tests: return bad rows)
 | File | Checks |
 |---|---|
-| `assert_sale_price_not_negative.sql` | No missing or negative price |
 | `assert_revenue_matches_between_facts.sql` | Earned revenue is the same by order and by item |
 
 ## 3b. Design decision: keep cancelled and returned orders
@@ -140,6 +142,7 @@ Revenue should exclude them, but customer behaviour should not. Different questi
 | CTE | A named temporary result (`with x as (...)`) |
 | grain | What one row means |
 | aggregate | Summarise many rows into fewer |
+| package | A shared bundle of macros, tests and models you install with `dbt deps` |
 | macro | Reusable SQL with blanks (arguments) that dbt fills in |
 | Jinja | The templating language inside `{{ }}` and `{% %}` |
 | seed | A small CSV in the project that dbt loads as a table |
@@ -154,6 +157,7 @@ Revenue should exclude them, but customer behaviour should not. Different questi
 | `uv run dbt parse` | Checks the project can be read |
 | `uv run dbt run --select NAME` | Builds models |
 | `uv run dbt test --select NAME` | Runs tests |
+| `uv run dbt deps` | Installs the packages listed in `packages.yml` |
 | `uv run dbt seed` | Loads CSV files from `seeds/` into BigQuery |
 | `uv run dbt build` | Builds and tests in dependency order |
 | `git add`, `git commit`, `git push` | Choose, save, upload |
