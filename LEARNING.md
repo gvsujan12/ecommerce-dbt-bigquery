@@ -137,6 +137,14 @@ Revenue should exclude them, but customer behaviour should not. Different questi
 ## 3d. Incremental models: tried, blocked by BigQuery sandbox
 An incremental model builds the full table once, then later runs process only recent rows and `merge` them in (`is_incremental()`, `unique_key`, `{{ this }}`). I wrote `fct_daily_sales` and its first (full) run worked, but the second run failed: "DML queries are not allowed in the free tier", because this project has no billing account. A second attempt with `insert_overwrite` and `copy_partitions` (replace whole date partitions instead of MERGE) also failed with the same DML error, and the sandbox also drops table partitions older than 60 days. Parked until billing is enabled (a decision for the project owner). Snapshots need DML too. Lesson: a warehouse's plan limits can block dbt features.
 
+## 3e. Finishing work
+- **Docs:** every model and column has a description in its `.yml`; `dbt docs generate` builds the catalogue and `dbt docs serve` browses it, including the lineage graph.
+- **SQLFluff:** `.sqlfluff` sets the BigQuery dialect and the dbt templater; `sqlfluff lint` reports style problems, `sqlfluff fix` repairs most. Style changes must not change results: we compared revenue totals before and after.
+- **Prod target:** a second output in `profiles.yml` with `dataset: dbt_prod`. `dbt build --target prod` builds the same code there.
+- **CI:** `.github/workflows/ci.yml` runs on GitHub's machines. It has no credentials, so it can only parse and lint (`ci/profiles.yml` is a placeholder; `ci/sqlfluff.cfg` uses plain Jinja mode because dbt mode needs a connection). Lesson: a Jinja example inside a macro file's comment gets executed by SQLFluff.
+- **Examples folder:** incremental and snapshot designs, kept outside `models/` so they cannot break the build.
+- **README:** the page visitors read first: purpose, architecture, decisions, limitations, how to run.
+
 ## 4. Words to remember
 | Word | Meaning |
 |---|---|
@@ -149,6 +157,8 @@ An incremental model builds the full table once, then later runs process only re
 | grain | What one row means |
 | aggregate | Summarise many rows into fewer |
 | variable | A named setting in `dbt_project.yml`, read with `var()` |
+| target | Which output of a profile to use (dev or prod) |
+| CI | Automatic checks that run on every push |
 | incremental | A model that adds or updates only recent rows after the first build |
 | DML | SQL that changes existing rows (merge, insert, delete) |
 | package | A shared bundle of macros, tests and models you install with `dbt deps` |

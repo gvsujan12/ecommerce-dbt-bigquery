@@ -1,0 +1,12 @@
+# EXAMPLE, NOT PART OF THE BUILD, AND NOT TESTED: snapshots need BigQuery billing (they use MERGE).
+# A snapshot keeps history: each time customer_status changes, the old row is closed with an end
+# date and a new row is added. To use: copy into snapshots/ on a billing-enabled project and run
+# `dbt snapshot`. Check the syntax against the dbt docs for your dbt version first.
+snapshots:
+  - name: dim_customers_snapshot
+    relation: ref('dim_customers')
+    config:
+      schema: snapshots
+      unique_key: user_id
+      strategy: check
+      check_cols: [customer_status]
