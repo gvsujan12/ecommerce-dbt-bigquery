@@ -2,35 +2,77 @@ version: 2
 
 models:
   - name: fct_orders
-    description: One row per order.
+    description: One row per order, with its status and earned and pending revenue.
     columns:
       - name: order_id
+        description: Unique order ID.
         data_tests: [unique, not_null]
       - name: user_id
+        description: The customer who placed the order.
         data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_customers')
                 field: user_id
+      - name: order_status
+        description: Order status.
+      - name: ordered_at
+        description: When the order was placed.
+      - name: item_count
+        description: Number of items on the order as recorded on the order.
       - name: earned_revenue
-        description: Value of items with status Complete.
+        description: Value of items in the earned group (Complete).
       - name: pending_revenue
-        description: Value of items with status Shipped or Processing.
+        description: Value of items in the pending group (Shipped or Processing).
 
   - name: fct_order_items
     description: One row per item in an order, with product details.
     columns:
       - name: order_item_id
+        description: Unique item ID.
         data_tests: [unique, not_null]
+      - name: order_id
+        description: The order the item belongs to.
+      - name: user_id
+        description: The customer who bought the item.
+      - name: product_id
+        description: The product bought.
+      - name: product_name
+        description: Product name.
+      - name: product_category
+        description: Product category.
+      - name: brand
+        description: Product brand.
+      - name: item_status
+        description: Item status.
+      - name: item_created_at
+        description: When the item was added to the order.
+      - name: sale_price
+        description: Price charged for the item.
+      - name: product_cost
+        description: What the product costs the shop.
       - name: item_margin
-        description: Sale price minus product cost, for items of every status.
+        description: Sale price minus product cost, for items of every status. Filter by status before summing.
 
   - name: dim_customers
-    description: One row per registered customer, with order history and health.
+    description: One row per registered customer, with order history and health status.
     columns:
       - name: user_id
+        description: Unique customer ID.
         data_tests: [unique, not_null]
+      - name: first_name
+        description: Customer first name.
+      - name: last_name
+        description: Customer last name.
+      - name: email
+        description: Customer email address.
+      - name: country
+        description: Customer country.
+      - name: traffic_source
+        description: How the customer first reached the shop.
+      - name: user_created_at
+        description: When the account was created.
       - name: total_order_count
         description: All orders placed, of any status.
       - name: order_count
@@ -39,14 +81,23 @@ models:
         description: Orders with status Cancelled.
       - name: returned_order_count
         description: Orders with status Returned.
+      - name: first_ordered_at
+        description: Earliest kept order.
       - name: last_ordered_at
         description: Latest kept order; used for the active, at_risk and lapsed status.
       - name: last_any_order_at
         description: Latest order of any status.
+      - name: earned_revenue
+        description: Total earned revenue.
+      - name: pending_revenue
+        description: Total pending revenue.
+      - name: days_since_last_order
+        description: Days from the latest kept order to today.
       - name: customer_status
         description: >
           never_ordered (no orders at all), no_kept_orders (ordered, but all cancelled or returned),
-          otherwise by days since last kept order: active (<=90), at_risk (91-180), lapsed (>180).
+          otherwise by days since last kept order: active, at_risk or lapsed. Thresholds are the
+          variables active_days and at_risk_days.
         data_tests:
           - not_null
           - accepted_values:

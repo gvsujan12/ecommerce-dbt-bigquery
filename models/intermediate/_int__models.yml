@@ -2,13 +2,43 @@ version: 2
 
 models:
   - name: int_order_items__grouped_by_order
-    description: One row per order, with item count and earned and pending revenue.
+    description: >
+      One row per order. Adds up its items into earned and pending revenue, using the
+      revenue groups in the seed item_status_groups.
     columns:
       - name: order_id
+        description: Unique order ID.
         data_tests: [unique, not_null]
+      - name: item_count
+        description: Number of items in the order, of any status.
+      - name: earned_revenue
+        description: Sum of sale_price for items whose status group is earned (Complete).
+      - name: pending_revenue
+        description: Sum of sale_price for items whose status group is pending (Shipped, Processing).
 
   - name: int_orders__grouped_by_customer
-    description: One row per customer with at least one order of any status.
+    description: >
+      One row per customer who placed at least one order, of any status. A kept order is one
+      that still holds earned or pending money; kept orders drive revenue and recency.
     columns:
       - name: user_id
+        description: Unique customer ID.
         data_tests: [unique, not_null]
+      - name: total_order_count
+        description: All orders placed, of any status.
+      - name: order_count
+        description: Kept orders.
+      - name: cancelled_order_count
+        description: Orders with status Cancelled.
+      - name: returned_order_count
+        description: Orders with status Returned.
+      - name: first_ordered_at
+        description: Earliest kept order.
+      - name: last_ordered_at
+        description: Latest kept order.
+      - name: last_any_order_at
+        description: Latest order of any status.
+      - name: earned_revenue
+        description: Total earned revenue across the customer's orders.
+      - name: pending_revenue
+        description: Total pending revenue across the customer's orders.

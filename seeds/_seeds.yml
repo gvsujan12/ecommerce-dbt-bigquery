@@ -1,0 +1,15 @@
+version: 2
+
+seeds:
+  - name: item_status_groups
+    description: Maps each item status to a revenue group. Edit the CSV to change the revenue rule.
+    columns:
+      - name: item_status
+        description: Item status as it appears in the data.
+        data_tests: [unique, not_null]
+      - name: revenue_group
+        description: earned, pending or not_revenue.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['earned', 'pending', 'not_revenue']

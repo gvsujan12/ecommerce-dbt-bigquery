@@ -2,7 +2,20 @@ version: 2
 
 models:
   - name: quality_stale_open_orders
-    description: One row per order still Shipped or Processing after more than 30 days.
+    description: >
+      One row per order still Shipped or Processing for more than stale_order_days (a variable).
+      A data-quality list to follow up, not a revenue table.
     columns:
       - name: order_id
+        description: Unique order ID.
         data_tests: [unique, not_null]
+      - name: user_id
+        description: The customer who placed the order.
+      - name: order_status
+        description: Shipped or Processing.
+      - name: ordered_at
+        description: When the order was placed.
+      - name: days_open
+        description: Days since the order was placed.
+      - name: pending_revenue
+        description: Pending revenue held by the order.

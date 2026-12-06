@@ -1,72 +1,120 @@
 version: 2
 
 models:
-  - name: stg_thelook__users           # must match the .sql file name
-    description: One row per customer.
+  - name: stg_thelook__users
+    description: One row per registered customer. Personal location detail (street, postcode, coordinates) is deliberately left out.
     columns:
       - name: user_id
-        data_tests:
-          - unique
-          - not_null
+        description: Unique customer ID (raw column `id`).
+        data_tests: [unique, not_null]
+      - name: first_name
+        description: Customer first name.
+      - name: last_name
+        description: Customer last name.
+      - name: email
+        description: Customer email address.
+      - name: age
+        description: Customer age in years.
+      - name: gender
+        description: Customer gender as recorded in the raw data.
+      - name: city
+        description: Customer city.
+      - name: state
+        description: Customer state or region.
+      - name: country
+        description: Customer country.
+      - name: traffic_source
+        description: How the customer first reached the shop, such as Search, Organic, Facebook, Email or Display.
+      - name: user_created_at
+        description: When the customer account was created (raw column `created_at`).
 
   - name: stg_thelook__orders
     description: One row per order.
     columns:
       - name: order_id
-        data_tests:
-          - unique
-          - not_null
+        description: Unique order ID.
+        data_tests: [unique, not_null]
       - name: user_id
+        description: The customer who placed the order.
         data_tests:
           - not_null
           - relationships:
               arguments:
-                to: ref('stg_thelook__users')   # look in this model
-                field: user_id                  # in this column
+                to: ref('stg_thelook__users')
+                field: user_id
       - name: order_status
+        description: Order status (raw column `status`).
         data_tests:
           - accepted_values:
               arguments:
                 values: ['Complete', 'Shipped', 'Processing', 'Cancelled', 'Returned']
+      - name: item_count
+        description: Number of items in the order as recorded on the order (raw column `num_of_item`).
+      - name: ordered_at
+        description: When the order was placed (raw column `created_at`).
+      - name: shipped_at
+        description: When the order was shipped; empty if not shipped.
+      - name: delivered_at
+        description: When the order was delivered; empty if not delivered.
+      - name: returned_at
+        description: When the order was returned; empty if not returned.
 
   - name: stg_thelook__order_items
     description: One row per item within an order.
     columns:
       - name: order_item_id
-        data_tests:
-          - unique
-          - not_null
+        description: Unique item ID (raw column `id`).
+        data_tests: [unique, not_null]
       - name: order_id
+        description: The order the item belongs to.
         data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('stg_thelook__orders')
                 field: order_id
-      - name: item_status
-        data_tests:
-          - relationships:
-              arguments:
-                to: ref('item_status_groups')
-                field: item_status
-      - name: sale_price
-        data_tests:
-          - not_null
-          - dbt_utils.accepted_range:
-              arguments:
-                min_value: 0
+      - name: user_id
+        description: The customer who bought the item.
       - name: product_id
+        description: The product bought.
         data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('stg_thelook__products')
                 field: product_id
+      - name: item_status
+        description: Item status (raw column `status`). Its revenue group is defined in the seed item_status_groups.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('item_status_groups')
+                field: item_status
+      - name: sale_price
+        description: Price charged for the item.
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: item_created_at
+        description: When the item was added to the order (raw column `created_at`).
 
   - name: stg_thelook__products
-    description: One row per product.
+    description: One row per product in the catalogue.
     columns:
       - name: product_id
-        data_tests:
-          - unique
-          - not_null
+        description: Unique product ID (raw column `id`).
+        data_tests: [unique, not_null]
+      - name: product_name
+        description: Product name.
+      - name: product_category
+        description: Product category.
+      - name: brand
+        description: Product brand.
+      - name: department
+        description: Department the product is sold in.
+      - name: product_cost
+        description: What the product costs the shop.
+      - name: retail_price
+        description: List price of the product.

@@ -2,7 +2,30 @@ version: 2
 
 models:
   - name: customer_health_by_traffic_source
-    description: One row per traffic source, with buyers, active customers and earned revenue.
+    description: One row per traffic source, with buyers, active customers, revenue and cancellation and return rates.
     columns:
       - name: traffic_source
+        description: How customers first reached the shop.
         data_tests: [unique, not_null]
+      - name: customer_count
+        description: Registered customers from this source.
+      - name: buyer_count
+        description: Customers with at least one kept order.
+      - name: active_count
+        description: Customers with status active.
+      - name: total_orders
+        description: All orders placed by these customers.
+      - name: cancelled_orders
+        description: Orders with status Cancelled.
+      - name: returned_orders
+        description: Orders with status Returned.
+      - name: earned_revenue
+        description: Total earned revenue.
+      - name: cancellation_rate
+        description: Cancelled orders divided by all orders.
+      - name: return_rate
+        description: Returned orders divided by all orders.
+      - name: buyer_rate
+        description: Buyers divided by customers.
+      - name: earned_revenue_per_buyer
+        description: Earned revenue divided by buyers.
