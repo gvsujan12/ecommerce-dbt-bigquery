@@ -44,6 +44,13 @@ Suggested reading order: staging, `int_order_items__grouped_by_order`, `fct_orde
 | `pyproject.toml`, `uv.lock` | Python tools the project needs, with exact versions |
 | `.gitignore` | Files Git must not record |
 
+### `macros/`
+| File | Purpose |
+|---|---|
+| `days_since.sql` | Reusable SQL: whole days between today and a date column. Called as `{{ days_since('ordered_at') }}`; dbt replaces the call with `date_diff(current_date(), date(ordered_at), day)` before BigQuery sees it. Used in `dim_customers` and `quality_stale_open_orders` |
+
+Macro syntax: `{% macro name(argument) %} ... {% endmacro %}`. `{% %}` is an instruction to dbt; `{{ }}` inserts a value. Only write a macro for real repetition. Compiled output is in `target/compiled/`, which shows what a macro became.
+
 ### `seeds/`
 | File | Purpose |
 |---|---|
@@ -133,6 +140,8 @@ Revenue should exclude them, but customer behaviour should not. Different questi
 | CTE | A named temporary result (`with x as (...)`) |
 | grain | What one row means |
 | aggregate | Summarise many rows into fewer |
+| macro | Reusable SQL with blanks (arguments) that dbt fills in |
+| Jinja | The templating language inside `{{ }}` and `{% %}` |
 | seed | A small CSV in the project that dbt loads as a table |
 | join | Match rows of two tables on a shared column |
 | test | A rule the data must follow; fails if rows break it |

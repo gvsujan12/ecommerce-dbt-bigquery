@@ -30,7 +30,7 @@ joined as (
         customer_orders.last_any_order_at,
         coalesce(customer_orders.earned_revenue, 0) as earned_revenue,
         coalesce(customer_orders.pending_revenue, 0) as pending_revenue,
-        date_diff(current_date(), date(customer_orders.last_ordered_at), day)
+        {{ days_since('customer_orders.last_ordered_at') }}
             as days_since_last_order
 
     from users

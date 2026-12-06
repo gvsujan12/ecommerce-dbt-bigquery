@@ -13,12 +13,12 @@ final as (
         user_id,
         order_status,
         ordered_at,
-        date_diff(current_date(), date(ordered_at), day) as days_open,
+        {{ days_since('ordered_at') }} as days_open,
         pending_revenue
 
     from orders
     where order_status in ('Shipped', 'Processing')
-        and date_diff(current_date(), date(ordered_at), day) > 30
+        and {{ days_since('ordered_at') }} > 30
 
 )
 
