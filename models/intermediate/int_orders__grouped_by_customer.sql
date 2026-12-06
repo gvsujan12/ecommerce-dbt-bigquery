@@ -23,7 +23,7 @@ orders_with_revenue as (
         coalesce(order_revenue.earned_revenue, 0) as earned_revenue,
         coalesce(order_revenue.pending_revenue, 0) as pending_revenue,
         coalesce(order_revenue.earned_revenue, 0)
-            + coalesce(order_revenue.pending_revenue, 0) > 0 as is_kept
+        + coalesce(order_revenue.pending_revenue, 0) > 0 as is_kept
 
     from orders
     -- left join: an order with no item rows must still be counted

@@ -12,7 +12,9 @@ by_item as (
     where status_groups.revenue_group = 'earned'
 )
 
-select by_order.total as order_total, by_item.total as item_total
+select
+    by_order.total as order_total,
+    by_item.total as item_total
 from by_order
 cross join by_item
 where abs(by_order.total - by_item.total) > 0.01

@@ -16,7 +16,8 @@ final as (
         pending_revenue
 
     from orders
-    where order_status in ('Shipped', 'Processing')
+    where
+        order_status in ('Shipped', 'Processing')
         and {{ days_since('ordered_at') }} > {{ var('stale_order_days') }}
 
 )

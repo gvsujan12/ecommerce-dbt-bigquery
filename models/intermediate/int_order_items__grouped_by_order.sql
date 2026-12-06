@@ -31,11 +31,17 @@ grouped as (
         order_id,
         count(*) as item_count,
 
-        sum(case when revenue_group = 'earned'
-            then sale_price else 0 end) as earned_revenue,
+        sum(case
+            when revenue_group = 'earned'
+                then sale_price
+            else 0
+        end) as earned_revenue,
 
-        sum(case when revenue_group = 'pending'
-            then sale_price else 0 end) as pending_revenue
+        sum(case
+            when revenue_group = 'pending'
+                then sale_price
+            else 0
+        end) as pending_revenue
 
     from joined
     group by order_id
